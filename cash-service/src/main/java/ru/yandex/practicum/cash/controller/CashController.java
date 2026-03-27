@@ -20,16 +20,16 @@ public class CashController {
     private final CashService cashService;
 
     @PostMapping("/deposit")
-    public ResponseEntity<?> deposit(@RequestBody CashOperationRequest request) {
-        log.info("Deposit request received: {}", request);
-
+    public ResponseEntity<?> deposit(
+            @RequestBody CashOperationRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
         // Получаем логин из JWT токена и проверяем, что пользователь пытается
         // пополнить свой счет
-//        String username = jwt.getClaimAsString("preferred_username");
-//        if (!username.equals(request.getAccountLogin())) {
-//            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-//                    .body("Вы можете пополнять только свой счет");
-//        }
+        String username = jwt.getClaimAsString("preferred_username");
+        if (!username.equals(request.getAccountLogin())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Вы можете пополнять только свой счет");
+        }
 
         try {
             CashOperationResponse response = cashService.deposit(request);
@@ -41,16 +41,18 @@ public class CashController {
     }
 
     @PostMapping("/withdraw")
-    public ResponseEntity<?> withdraw(@RequestBody CashOperationRequest request) {
+    public ResponseEntity<?> withdraw(
+            @RequestBody CashOperationRequest request,
+            @AuthenticationPrincipal Jwt jwt) {
         log.info("Withdraw request received: {}", request);
 
         // Получаем логин из JWT токена и проверяем, что пользователь пытается
         // снять средства со своего счета
-//        String username = jwt.getClaimAsString("preferred_username");
-//        if (!username.equals(request.getAccountLogin())) {
-//            return ResponseEntity.status(HttpStatus.FORBIDDEN)
-//                    .body("Вы можете снимать средства только со своего счета");
-//        }
+        String username = jwt.getClaimAsString("preferred_username");
+        if (!username.equals(request.getAccountLogin())) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Вы можете снимать средства только со своего счета");
+        }
 
         try {
             CashOperationResponse response = cashService.withdraw(request);

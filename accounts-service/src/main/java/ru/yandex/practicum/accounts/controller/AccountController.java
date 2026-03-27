@@ -3,6 +3,8 @@ package ru.yandex.practicum.accounts.controller;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import ru.yandex.practicum.accounts.dto.AccountDto;
 import ru.yandex.practicum.accounts.exception.InsufficientFundsException;
@@ -32,22 +34,68 @@ public class AccountController {
     }
 
     @GetMapping("/{login}")
-    public AccountDto getAccountByLogin(@PathVariable String login) {
-        return accountService.getAccountByLogin(login);
+    public ResponseEntity<?> getAccountByLogin(
+            @PathVariable String login,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        // Проверяем, что пользователь запрашивает свой счет
+        String username = jwt.getClaimAsString("preferred_username");
+        if (!username.equals(login)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Вы можете просматривать только свой счет");
+        }
+
+        AccountDto account = accountService.getAccountByLogin(login);
+        return ResponseEntity.ok(account);
     }
 
     @PutMapping("/{login}")
-    public AccountDto updateAccount(@PathVariable String login, @RequestBody AccountDto accountDto) {
-        return accountService.updateAccount(login, accountDto);
+    public ResponseEntity<?> updateAccount(
+            @PathVariable String login,
+            @RequestBody AccountDto accountDto,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        // Проверяем, что пользователь обновляет свой счет
+        String username = jwt.getClaimAsString("preferred_username");
+        if (!username.equals(login)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Вы можете редактировать только свой счет");
+        }
+
+        AccountDto updated = accountService.updateAccount(login, accountDto);
+        return ResponseEntity.ok(updated);
     }
 
     @PostMapping("/{login}/deposit")
-    public AccountDto deposit(@PathVariable String login, @RequestBody BigDecimal amount) {
-        return accountService.deposit(login, amount);
+    public ResponseEntity<?> deposit(
+            @PathVariable String login,
+            @RequestBody BigDecimal amount,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        // Проверяем, что пользователь пополняет свой счет
+        String username = jwt.getClaimAsString("preferred_username");
+        if (!username.equals(login)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Вы можете пополнять только свой счет");
+        }
+
+        AccountDto result = accountService.deposit(login, amount);
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/{login}/withdraw")
-    public ResponseEntity<?> withdraw(@PathVariable String login, @RequestBody BigDecimal amount) {
+    public ResponseEntity<?> withdraw(
+            @PathVariable String login,
+            @RequestBody BigDecimal amount,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        // Проверяем, что пользователь снимает со своего счета
+        String username = jwt.getClaimAsString("preferred_username");
+        if (!username.equals(login)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Вы можете снимать средства только со своего счета");
+        }
+
         try {
             AccountDto result = accountService.withdraw(login, amount);
             return ResponseEntity.ok(result);
@@ -56,11 +104,6 @@ public class AccountController {
             error.put("error", e.getMessage());
             error.put("status", "400");
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
-        } catch (RuntimeException e) {
-            Map<String, String> error = new HashMap<>();
-            error.put("error", e.getMessage());
-            error.put("status", "500");
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
         }
     }
 }
