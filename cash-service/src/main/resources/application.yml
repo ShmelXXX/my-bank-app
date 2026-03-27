@@ -1,0 +1,48 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: cash-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/mybank
+          jwk-set-uri: http://localhost:8180/realms/mybank/protocol/openid-connect/certs
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.client.OAuth2ClientAutoConfiguration
+
+  cloud:
+    gateway:
+      routes:
+        - id: accounts-service
+          uri: lb://ACCOUNTS-SERVICE
+          predicates:
+        - Path=/api/accounts/**
+        - id: cash-service
+          uri: lb://CASH-SERVICE
+          predicates:
+            - Path=/api/cash/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+
+accounts:
+  service:
+    url: http://localhost:8083  # или lb://ACCOUNTS-SERVICE
+
+notifications:
+  service:
+    url: http://localhost:8086  # или lb://NOTIFICATIONS-SERVICE
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics

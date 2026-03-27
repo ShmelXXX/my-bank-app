@@ -1,0 +1,30 @@
+server:
+  port: 8082
+
+spring:
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: accounts-service
+          uri: lb://ACCOUNTS-SERVICE
+          predicates:
+            - Path=/api/accounts/**
+        - id: cash-service
+          uri: lb://CASH-SERVICE
+          predicates:
+            - Path=/api/cash/**
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8180/realms/mybank  # Исправлено: keycloak вместо localhost
+          jwk-set-uri: http://keycloak:8180/realms/mybank/protocol/openid-connect/certs
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-service:8761/eureka/
