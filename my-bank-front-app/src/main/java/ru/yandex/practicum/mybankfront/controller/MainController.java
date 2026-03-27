@@ -5,11 +5,10 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import ru.yandex.practicum.mybankfront.controller.dto.AccountDto;
-import ru.yandex.practicum.mybankfront.controller.dto.CashAction;
-import ru.yandex.practicum.mybankfront.controller.dto.CashOperationDto;
+import ru.yandex.practicum.mybankfront.controller.dto.*;
 import ru.yandex.practicum.mybankfront.service.AccountsService;
 import ru.yandex.practicum.mybankfront.service.CashService;
+import ru.yandex.practicum.mybankfront.service.TransferService;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -21,10 +20,12 @@ public class MainController {
 
     private final AccountsService accountsService;
     private final CashService cashService;
+    private final TransferService transferService;
 
-    public MainController(AccountsService accountsService, CashService cashService) {
+    public MainController(AccountsService accountsService, CashService cashService, TransferService transferService) {
         this.accountsService = accountsService;
         this.cashService = cashService;
+        this.transferService = transferService;
     }
 
     @GetMapping
@@ -119,11 +120,40 @@ public class MainController {
     public String transfer(
             Model model,
             @RequestParam("value") int value,
-            @RequestParam("login") String login,
+            @RequestParam("login") String toLogin,  //  переименовано С login НА toLogin
             @AuthenticationPrincipal OidcUser user
     ) {
-        // TODO: Реализовать после создания Transfer Service
-        model.addAttribute("errors", List.of("Функция перевода пока не реализована"));
+        try {
+            String username = user.getPreferredUsername();
+
+            //  НОВАЯ ПРОВЕРКА: нельзя перевести самому себе
+            if (username.equals(toLogin)) {
+                model.addAttribute("errors", List.of("Нельзя перевести деньги самому себе"));
+                return getAccount(model, user);
+            }
+
+            //  создание запроса на перевод
+            TransferRequest request = new TransferRequest();
+            request.setFromAccount(username);
+            request.setToAccount(toLogin);
+            request.setAmount(BigDecimal.valueOf(value));
+            request.setDescription("Перевод от " + username + " к " + toLogin);
+
+            //  вызов нового сервиса переводов
+            TransferResponse response = transferService.transfer(request);
+
+            //  обновление модели с новым балансом
+            AccountDto account = accountsService.getCurrentUserAccount(username);
+            List<AccountDto> otherAccounts = accountsService.getAllOtherAccounts(username);
+
+            model.addAttribute("name", account.getName());
+            model.addAttribute("birthdate", account.getBirthDate().toString());
+            model.addAttribute("sum", response.getNewBalance());  //  НОВЫЙ БАЛАНС ПОСЛЕ ПЕРЕВОДА
+            model.addAttribute("accounts", otherAccounts);
+            model.addAttribute("info", "Переведено " + value + " руб пользователю " + toLogin);
+        } catch (Exception e) {
+            model.addAttribute("errors", List.of(e.getMessage()));
+        }
         return getAccount(model, user);
     }
 }

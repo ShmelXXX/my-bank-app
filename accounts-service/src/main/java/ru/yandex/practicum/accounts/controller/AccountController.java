@@ -106,4 +106,31 @@ public class AccountController {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
         }
     }
+    // для переводов
+    @PostMapping("/{login}/transfer/deposit")
+    public ResponseEntity<?> transferDeposit(
+            @PathVariable String login,
+            @RequestBody BigDecimal amount) {
+        try {
+            AccountDto result = accountService.deposit(login, amount);
+            return ResponseEntity.ok(result);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    // для переводов
+    @PostMapping("/{login}/transfer/withdraw")
+    public ResponseEntity<?> transferWithdraw(
+            @PathVariable String login,
+            @RequestBody BigDecimal amount) {
+        try {
+            AccountDto result = accountService.withdraw(login, amount);
+            return ResponseEntity.ok(result);
+        } catch (InsufficientFundsException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Map.of("error", e.getMessage()));
+        }
+    }
 }

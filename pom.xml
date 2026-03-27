@@ -34,6 +34,7 @@
         <module>gateway-service</module>
         <module>cash-service</module>
         <module>my-bank-front-app</module>
+        <module>transfer-service</module>
     </modules>
 
     <dependencyManagement>
