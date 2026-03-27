@@ -5,16 +5,16 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.yandex.practicum.transfer.client.AccountsClient;
+import ru.yandex.practicum.transfer.client.NotificationsClient;
 import ru.yandex.practicum.transfer.dto.AccountDto;
+import ru.yandex.practicum.transfer.dto.NotificationRequest;
 import ru.yandex.practicum.transfer.dto.TransferRequest;
 import ru.yandex.practicum.transfer.dto.TransferResponse;
-//import ru.yandex.practicum.transfer.exception.InsufficientFundsException;
 import ru.yandex.practicum.transfer.exception.InsufficientFundsException;
 import ru.yandex.practicum.transfer.exception.TransferException;
 import ru.yandex.practicum.transfer.model.Transfer;
 import ru.yandex.practicum.transfer.repository.TransferRepository;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 public class TransferService {
 
     private final AccountsClient accountsClient;
+    private final NotificationsClient notificationsClient;
     private final TransferRepository transferRepository;
 
     @Transactional
@@ -63,7 +64,43 @@ public class TransferService {
             transfer.setBalanceAfterTransfer(fromAccount.getBalance());
             transferRepository.save(transfer);
 
-            // 6. Формировать ответ
+            // 6. Отправить уведомление отправителю
+            NotificationRequest fromNotification = new NotificationRequest();
+            fromNotification.setType("TRANSFER_OUT");
+            fromNotification.setAccountLogin(request.getFromAccount());
+            fromNotification.setAmount(request.getAmount());
+            fromNotification.setNewBalance(fromAccount.getBalance());
+            fromNotification.setToAccount(request.getToAccount());
+            fromNotification.setMessage(String.format("Перевод %.2f руб пользователю %s",
+                    request.getAmount(), request.getToAccount()));
+            fromNotification.setTimestamp(LocalDateTime.now());
+
+            try {
+                notificationsClient.sendNotification(fromNotification);
+                log.debug("Notification sent to sender");
+            } catch (Exception e) {
+                log.error("Failed to send notification to sender: {}", e.getMessage());
+            }
+
+            // 7. Отправить уведомление получателю
+            NotificationRequest toNotification = new NotificationRequest();
+            toNotification.setType("TRANSFER_IN");
+            toNotification.setAccountLogin(request.getToAccount());
+            toNotification.setAmount(request.getAmount());
+            toNotification.setNewBalance(toAccount.getBalance());
+            toNotification.setToAccount(request.getFromAccount());
+            toNotification.setMessage(String.format("Получен перевод %.2f руб от пользователя %s",
+                    request.getAmount(), request.getFromAccount()));
+            toNotification.setTimestamp(LocalDateTime.now());
+
+            try {
+                notificationsClient.sendNotification(toNotification);
+                log.debug("Notification sent to receiver");
+            } catch (Exception e) {
+                log.error("Failed to send notification to receiver: {}", e.getMessage());
+            }
+
+            // 8. Формировать ответ
             TransferResponse response = new TransferResponse();
             response.setTransferId(transfer.getId());
             response.setFromAccount(request.getFromAccount());

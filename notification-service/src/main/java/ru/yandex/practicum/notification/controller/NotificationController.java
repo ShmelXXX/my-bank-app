@@ -21,7 +21,7 @@ public class NotificationController {
 
     @PostMapping("/send")
     public ResponseEntity<?> sendNotification(@RequestBody NotificationRequest request) {
-        log.info("📨 Received notification request: type={}, account={}, amount={}",
+        log.info("Received notification request: type={}, account={}, amount={}",
                 request.getType(), request.getAccountLogin(), request.getAmount());
 
         try {

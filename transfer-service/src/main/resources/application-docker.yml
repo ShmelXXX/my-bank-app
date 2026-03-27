@@ -6,8 +6,8 @@ spring:
     name: transfer-service
   datasource:
     url: jdbc:postgresql://postgres:5432/transfer_db
-    username: postgres
-    password: postgres
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
   jpa:
     hibernate:
       ddl-auto: update

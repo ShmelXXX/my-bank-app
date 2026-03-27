@@ -1,0 +1,29 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+
+  security:
+    oauth2:
+      client:
+        registration:
+          keycloak:
+            client-id: front-app
+            client-secret: test-secret
+            scope: openid,profile,email
+            authorization-grant-type: authorization_code
+            redirect-uri: http://localhost:8080/login/oauth2/code/keycloak
+        provider:
+          keycloak:
+            issuer-uri: http://localhost:8180/realms/mybank
+
+eureka:
+  client:
+    enabled: false
+
+gateway:
+  url: http://localhost:8082
+
+logging:
+  level:
+    ru.yandex.practicum.mybankfront: DEBUG
+    org.springframework.web.reactive.function.client: DEBUG

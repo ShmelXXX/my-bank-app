@@ -5,9 +5,9 @@ spring:
   application:
     name: notification-service
   datasource:
-    url: jdbc:postgresql://postgres:5432/notification_db
-    username: postgres
-    password: postgres
+    url: jdbc:postgresql://postgres:5432/${NOTIFICATION_DB:notification_db}
+    username: ${POSTGRES_USER:postgres}
+    password: ${POSTGRES_PASSWORD:postgres}
   jpa:
     hibernate:
       ddl-auto: update
@@ -17,17 +17,6 @@ spring:
         jwt:
           issuer-uri: http://keycloak:8180/realms/mybank
           jwk-set-uri: http://keycloak:8180/realms/mybank/protocol/openid-connect/certs
-  mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
 
 eureka:
   client:

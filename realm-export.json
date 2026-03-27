@@ -56,8 +56,8 @@
       "enabled": true,
       "publicClient": false,
       "secret": "sUv5FS4QEsgEvXumfOePTVKjcCOo32AK",
-      "redirectUris": ["http://localhost:8080/*", "http://localhost:8081/*", "http://localhost:8082/*"],
-      "webOrigins": ["http://localhost:8080", "http://localhost:8081", "http://localhost:8082"],
+      "redirectUris": ["http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:8080"],
       "directAccessGrantsEnabled": true,
       "standardFlowEnabled": true
     }

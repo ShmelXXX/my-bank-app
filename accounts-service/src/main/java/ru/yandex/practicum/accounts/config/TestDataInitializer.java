@@ -42,7 +42,7 @@ public class TestDataInitializer implements CommandLineRunner {
                 newAccount.setBalance(testUser.balance);
 
                 accountService.createAccount(newAccount);
-                log.info("✅ Создан тестовый пользователь: {} ({}), баланс: {} руб",
+                log.info("Создан тестовый пользователь: {} ({}), баланс: {} руб",
                         testUser.login, testUser.name, testUser.balance);
             }
         }

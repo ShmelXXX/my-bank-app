@@ -1,0 +1,18 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8180/realms/mybank
+
+eureka:
+  client:
+    enabled: false
+
+logging:
+  level:
+    ru.yandex.practicum.accounts: DEBUG
