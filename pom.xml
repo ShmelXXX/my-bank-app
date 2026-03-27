@@ -30,10 +30,10 @@
 
     <modules>
         <module>discovery-service</module>
-        <module>gateway-service</module>
-        <module>my-bank-front-app</module>
         <module>accounts-service</module>
+        <module>gateway-service</module>
         <module>cash-service</module>
+        <module>my-bank-front-app</module>
     </modules>
 
     <dependencyManagement>

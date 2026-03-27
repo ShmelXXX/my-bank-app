@@ -1,5 +1,6 @@
 package ru.yandex.practicum.mybankfront.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientManager;
@@ -14,6 +15,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Configuration
 public class WebClientConfig {
 
+    @Value("${gateway.url:http://localhost:8082}")
+    private String gatewayUrl;
+
     @Bean
     public WebClient webClient(WebClient.Builder webClientBuilder,
                                OAuth2AuthorizedClientManager authorizedClientManager) {
@@ -24,7 +28,7 @@ public class WebClientConfig {
         oauth2Client.setDefaultClientRegistrationId("keycloak");
 
         return webClientBuilder
-                .baseUrl("http://localhost:8082")  // "http://gateway-service:8082"
+                .baseUrl(gatewayUrl)
                 .filter(oauth2Client)
                 .build();
     }

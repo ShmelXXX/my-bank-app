@@ -2,105 +2,64 @@
   "realm": "mybank",
   "enabled": true,
   "displayName": "My Bank",
-  "displayNameHtml": "<b>My Bank</b>",
-  "loginTheme": "keycloak",
-  "accountTheme": "keycloak",
-  "adminTheme": "keycloak",
-  "emailTheme": "keycloak",
-
   "attributes": {
-    "frontendUrl": "http://localhost:8180",
-    "hostname": "localhost"
+    "frontendUrl": "http://keycloak:8180",
+    "hostname": "keycloak"
   },
-
-  "clients": [
-    {
-      "clientId": "front-app",
-      "name": "Front Application",
-      "description": "Front-end application for My Bank",
-      "enabled": true,
-      "publicClient": false,
-      "clientAuthenticatorType": "client-secret",
-      "secret": "sUv5FS4QEsgEvXumfOePTVKjcCOo32AK",
-      "redirectUris": [
-        "http://localhost:8080/*",
-        "http://localhost:8081/*",
-        "http://localhost:8082/*"
-      ],
-      "webOrigins": [
-        "http://localhost:8080",
-        "http://localhost:8081",
-        "http://localhost:8082"
-      ],
-      "standardFlowEnabled": true,
-      "implicitFlowEnabled": false,
-      "directAccessGrantsEnabled": true,
-      "serviceAccountsEnabled": false,
-      "attributes": {
-        "post.logout.redirect.uris": "http://localhost:8080/*"
-      }
-    }
-  ],
-
   "users": [
     {
       "username": "ivanov",
+      "enabled": true,
       "email": "ivanov@example.com",
       "firstName": "Иван",
       "lastName": "Иванов",
-      "enabled": true,
-      "emailVerified": true,
       "credentials": [
         {
           "type": "password",
           "value": "password123",
           "temporary": false
         }
-      ],
-      "realmRoles": ["user"]
+      ]
     },
     {
       "username": "petrov",
+      "enabled": true,
       "email": "petrov@example.com",
       "firstName": "Петр",
       "lastName": "Петров",
-      "enabled": true,
-      "emailVerified": true,
       "credentials": [
         {
           "type": "password",
           "value": "password123",
           "temporary": false
         }
-      ],
-      "realmRoles": ["user"]
+      ]
     },
     {
       "username": "sidorova",
+      "enabled": true,
       "email": "sidorova@example.com",
       "firstName": "Анна",
       "lastName": "Сидорова",
-      "enabled": true,
-      "emailVerified": true,
       "credentials": [
         {
           "type": "password",
           "value": "password123",
           "temporary": false
         }
-      ],
-      "realmRoles": ["user"]
+      ]
     }
   ],
-
-  "defaultRoles": ["user"],
-
-  "roles": {
-    "realm": [
-      {
-        "name": "user",
-        "description": "Default user role"
-      }
-    ]
-  }
+  "clients": [
+    {
+      "clientId": "front-app",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "sUv5FS4QEsgEvXumfOePTVKjcCOo32AK",
+      "redirectUris": ["http://localhost:8080/*", "http://localhost:8081/*", "http://localhost:8082/*"],
+      "webOrigins": ["http://localhost:8080", "http://localhost:8081", "http://localhost:8082"],
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true
+    }
+  ]
 }

@@ -2,6 +2,8 @@ server:
   port: 8084
 
 spring:
+  application:
+    name: cash-service
   security:
     oauth2:
       resourceserver:
@@ -13,7 +15,15 @@ eureka:
   client:
     service-url:
       defaultZone: http://discovery-service:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
 
 accounts:
   service:
     url: http://accounts-service:8083
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
