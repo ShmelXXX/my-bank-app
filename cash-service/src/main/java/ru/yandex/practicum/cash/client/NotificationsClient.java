@@ -5,7 +5,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import ru.yandex.practicum.cash.dto.NotificationRequest;
 
-@FeignClient(name = "notifications-service", url = "${notifications.service.url}")
+@FeignClient(name = "notification-service", url = "${notification.service.url:http://notification-service:8086}")
 public interface NotificationsClient {
 
     @PostMapping("/api/notifications/send")

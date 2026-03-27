@@ -1,16 +1,11 @@
 package ru.yandex.practicum.mybankfront.service;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.log4j.Log4j;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import org.springframework.web.reactive.function.client.WebClientResponseException;
 import ru.yandex.practicum.mybankfront.controller.dto.AccountDto;
-import ru.yandex.practicum.mybankfront.controller.dto.CashAction;
-import reactor.core.publisher.Mono;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -60,29 +55,4 @@ public class AccountsService {
                 .bodyToMono(AccountDto.class)
                 .block();
     }
-
-//    public AccountDto deposit(String login, BigDecimal amount) {
-//        return webClient.post()
-//                .uri("/api/accounts/{login}/deposit", login)
-//                .bodyValue(amount)
-//                .retrieve()
-//                .bodyToMono(AccountDto.class)
-//                .block();
-//    }
-//
-//    public AccountDto withdraw(String login, BigDecimal amount) {
-//        return webClient.post()
-//                .uri("/api/accounts/{login}/withdraw", login)
-//                .bodyValue(amount)
-//                .retrieve()
-//                .bodyToMono(AccountDto.class)
-//                .onErrorResume(WebClientResponseException.class,
-//                        ex -> {
-//                            if (ex.getStatusCode().is4xxClientError()) {
-//                                throw new RuntimeException("Недостаточно средств");
-//                            }
-//                            return Mono.error(ex);
-//                        })
-//                .block();
-//    }
 }
