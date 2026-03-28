@@ -36,4 +36,5 @@ docker
 # Secret files
 application-secret.properties
 
+realm-export.json
 
