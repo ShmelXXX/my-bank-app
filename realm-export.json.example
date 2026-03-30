@@ -1,0 +1,65 @@
+{
+  "realm": "mybank",
+  "enabled": true,
+  "displayName": "My Bank",
+  "attributes": {
+    "frontendUrl": "http://keycloak:8180",
+    "hostname": "keycloak"
+  },
+  "users": [
+    {
+      "username": "ivanov",
+      "enabled": true,
+      "email": "ivanov@example.com",
+      "firstName": "Иван",
+      "lastName": "Иванов",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "change-me",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "petrov",
+      "enabled": true,
+      "email": "petrov@example.com",
+      "firstName": "Петр",
+      "lastName": "Петров",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "change-me",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "sidorova",
+      "enabled": true,
+      "email": "sidorova@example.com",
+      "firstName": "Анна",
+      "lastName": "Сидорова",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "change-me",
+          "temporary": false
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "front-app",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "change-me",
+      "redirectUris": ["http://localhost:8080/*"],
+      "webOrigins": ["http://localhost:8080"],
+      "directAccessGrantsEnabled": true,
+      "standardFlowEnabled": true
+    }
+  ]
+}
